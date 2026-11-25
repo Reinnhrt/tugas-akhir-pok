@@ -11,6 +11,7 @@
   [UBAH-UKURAN]   ukuran area, karakter, tulisan
   [UBAH-ANIMASI]  kecepatan naik, tinggi lompat, kecepatan jatuh
   [UBAH-GAMBAR]   gambar karakter, karakter lompat, bendera, latar, batu
+  [UBAH-SUARA]    musik latar, efek lompat, efek mati, efek menang, efek salah
   [UBAH-TEKS]     semua tulisan & ikon
   [UBAH-ATURAN]   jumlah nyawa, jeda, perilaku soal salah
   [UBAH-SOAL]     daftar soal & jawaban
@@ -23,7 +24,7 @@
 <title>Panjat Tangga Organisasi Komputer</title>
 <style>
 /* ===== [UBAH-WARNA] Mode terang ===== */
-:root{--bg:#131313;--card:#8a5d5d;--text:#d3d3d3;--muted:#5d6f80;--btn:#e6edf5;--btnh:#d3e0ee;--ok:#2e9e5b;--bad:#d64545;--step:#8fa8c2;--sky:#cfe6fb;--acc:#2f6fb0;--acct:#fff;
+:root{--bg:#587529;--card:#EDDA5E;--text:#142101;--muted:#142101;--btn:#5B6E2C;--btnh:#314252;--ok:#2e9e5b;--bad:#d64545;--step:#4b6178;--sky:#1d2f40;--acc:#587529;--acct:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 /* ===== [UBAH-WARNA] Mode gelap ===== */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#587529;--card:#EDDA5E;--text:#142101;--muted:#142101;--btn:#5B6E2C;--btnh:#314252;--step:#4b6178;--sky:#1d2f40;--acc:#587529;--acct:#0d1620}}
@@ -156,12 +157,68 @@ var GAMBAR={
   karakterLompat:"karakter lompat fix.png",  // karakter saat melompat (mis. "karakter-lompat.png")
   bendera:"bendera 1.png",         // gambar di puncak
   latar:"latar 2.jpg",           // latar belakang area
-  batu:"batu 5 fix.png",            // gambar batu mengapung (mis. "batu.png")
+  batu:"batu 6.png",            // gambar batu mengapung (mis. "batu.png")
   fondasi:""          // gambar batu pertama tempat mulai berdiri; kosong = pakai gambar batu
 };
 // [UBAH-GAMBAR] emoji mentahan & ukuran (piksel) karakter dan bendera
 var EMOJI_KARAKTER="🧗", EMOJI_LOMPAT="🤸", TINGGI_KARAKTER=60;
 var EMOJI_BENDERA="🚩",  TINGGI_BENDERA=28;
+
+// ===== [UBAH-SUARA] =====
+// Isi nama file audio (satu folder dengan HTML), mis. "musik.mp3".
+// musik   : diputar berulang selama game (kosong = tanpa musik)
+// lompat  : efek saat jawaban benar & karakter lompat (kosong = bunyi bawaan browser)
+// mati    : efek saat karakter jatuh (kosong = bunyi bawaan browser)
+// menang  : efek saat semua soal terjawab / sampai puncak (kosong = bunyi bawaan browser)
+// salah   : efek saat jawaban salah & nyawa berkurang (kosong = bunyi bawaan browser)
+var SUARA={
+  musik:"musik latar.mp3",
+  lompat:"lompat.wav",
+  mati:"kalah.mp3",
+  menang:"menang.wav",
+  salah:"salah.wav"
+};
+var VOLUME_MUSIK=0.4;  // 0 sampai 1
+var VOLUME_EFEK=0.8;   // 0 sampai 1
+
+var audioMusik=null, ctxA=null;
+function ctxAudio(){
+  if(!ctxA){var C=window.AudioContext||window.webkitAudioContext;if(C)ctxA=new C()}
+  if(ctxA&&ctxA.state==="suspended")ctxA.resume();
+  return ctxA;
+}
+// bunyi bawaan: nada meluncur dari frekuensi f1 ke f2
+function nada(f1,f2,dur,tipe){
+  var c=ctxAudio();if(!c)return;
+  var o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+  o.type=tipe;
+  o.frequency.setValueAtTime(f1,t);
+  o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(VOLUME_EFEK*0.3,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(c.destination);
+  o.start(t);o.stop(t+dur);
+}
+function efek(nama){
+  if(SUARA[nama]){
+    var a=new Audio(SUARA[nama]);a.volume=VOLUME_EFEK;
+    a.play().catch(function(){});
+    return;
+  }
+  if(nama==="lompat")nada(300,800,.18,"sine");
+  if(nama==="mati")nada(450,60,.9,"sawtooth");
+  if(nama==="salah")nada(220,110,.3,"square");
+  if(nama==="menang")[523,659,784,1047].forEach(function(f,i){setTimeout(function(){nada(f,f,.25,"triangle")},i*160)});
+}
+function musikMulai(){
+  if(!SUARA.musik)return;
+  if(!audioMusik){audioMusik=new Audio(SUARA.musik);audioMusik.loop=true}
+  audioMusik.volume=VOLUME_MUSIK;
+  audioMusik.play().catch(function(){});
+}
+function musikStop(){
+  if(audioMusik){audioMusik.pause();audioMusik.currentTime=0}
+}
 
 // ===== [UBAH-TEKS] semua tulisan & ikon =====
 var TEKS={
@@ -187,7 +244,7 @@ var MENU_TEKS={
   judul:"PENGANTAR ORGANISASI KOMPUTER",
   subjudul:"",                    // tulisan kecil di bawah judul, mis. "Kuis panjat tangga"
   tombolMulai:"Start Game ▶",
-  tombolBelajar:"Study Resources 📚",
+  tombolBelajar:"Study Resources ",
   teksBawah:""                    // tulisan kecil di bagian paling bawah kartu, mis. "Dibuat oleh ..."
 };
 
@@ -259,14 +316,14 @@ var DURASI_LOMPAT=600;  // milidetik; samakan dengan .6s di CSS .char
 var TINGGI_LOMPAT=30;   // seberapa tinggi karakter melambung (piksel)
 
 // ===== [UBAH-TANGGA] ukuran (piksel) & jarak batu =====
-var BATU_W=96, BATU_H=56;        // ukuran batu biasa
-var FONDASI_W=100, FONDASI_H=56; // ukuran batu pertama (fondasi tempat mulai)
+var BATU_W=180, BATU_H=150;        // ukuran batu biasa
+var FONDASI_W=180, FONDASI_H=150; // ukuran batu pertama (fondasi tempat mulai)
 var JARAK_X=96;   // jarak mendatar antar batu (makin besar makin berjarak)
 var JARAK_Y=44;   // beda tinggi antar batu
 var BASE_Y=60;    // tinggi permukaan fondasi dari dasar layar
 // Penyesuaian posisi (piksel) bila gambar punya ruang transparan di tepinya:
-var KAKI_TURUN=9; // karakter melayang di atas batu -> isi angka positif (mis. 6) untuk menurunkan
-var BATU_NAIK=9;  // gambar batu punya ruang kosong di atasnya -> isi angka positif untuk menaikkan batu
+var KAKI_TURUN=25; // karakter melayang di atas batu -> isi angka positif (mis. 6) untuk menurunkan
+var BATU_NAIK=30;  // gambar batu punya ruang kosong di atasnya -> isi angka positif untuk menaikkan batu
 // Kamera: kalau batu berikutnya tidak muat di layar, tampilan bergeser mengikuti karakter.
 var KAMERA_X=0.3; // posisi karakter dari kiri layar (0-1)
 var KAMERA_Y=0.4; // batas tinggi karakter dari bawah layar (0-1)
@@ -338,12 +395,14 @@ function place(p,lompat){
   c.style.bottom=(py(p)-KAKI_TURUN)+"px";
   cam(p);
   if(lompat){
+    efek("lompat");
     sprite(true);c.classList.remove("jump");void c.offsetWidth;c.classList.add("jump");
     setTimeout(function(){c.classList.remove("jump");if(!c.classList.contains("fall"))sprite(false)},DURASI_LOMPAT);
   }
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function start(){
+  musikMulai();
   st={p:0,life:MAXLIFE,queue:shuffle(BANK.map(function(_,i){return i}))};
   st.p=Math.min(MULAI_DI_BATU,N);
   buildStage();
@@ -369,7 +428,7 @@ function answer(b,ok,correct){
   if(ok){
     b.classList.add("ok");st.queue.shift();st.p++;place(st.p,true);
   }else{
-    b.classList.add("bad");
+    b.classList.add("bad");efek("salah");
     btns.forEach(function(x){if(x.textContent===correct)x.classList.add("ok")});
     st.life--;
     if(ULANG_SOAL_SALAH){st.queue.push(st.queue.shift())}else{st.queue.shift()}
@@ -384,7 +443,8 @@ function answer(b,ok,correct){
 function end(win){
   hud();
   var c=document.getElementById("char");
-  if(!win){c.classList.add("fall");c.style.bottom=(cam(st.p)-120)+"px"}
+  if(!win){c.classList.add("fall");c.style.bottom=(cam(st.p)-120)+"px";musikStop();efek("mati")}
+  else{musikStop();efek("menang")}
   setTimeout(function(){
     card.innerHTML='<div class="res"><div style="font-size:54px">'+(win?TEKS.ikonMenang:TEKS.ikonKalah)+'</div><h2>'+
       (win?TEKS.judulMenang:TEKS.judulKalah)+'</h2><p>'+
@@ -488,6 +548,7 @@ function latarHalaman(id){
 
 function tampil(id){
   ["menu","study","game"].forEach(function(x){$(x).hidden=(x!==id)});
+  if(id!=="game")musikStop();
   latarHalaman(id);
 }
 terapkanMenu();
