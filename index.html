@@ -3,65 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!--
-  CARA MENCARI BAGIAN YANG MAU DIUBAH:
-  Tekan Ctrl+F (di HP: menu Cari) lalu ketik "UBAH" untuk melompat antar penanda.
-  [UBAH-JUDUL]    judul tab browser
-  [UBAH-WARNA]    semua warna (terang & gelap)
-  [UBAH-UKURAN]   ukuran area, karakter, tulisan
-  [UBAH-ANIMASI]  kecepatan naik, tinggi lompat, kecepatan jatuh
-  [UBAH-GAMBAR]   gambar karakter, karakter lompat, bendera, latar, batu
-  [UBAH-SUARA]    musik latar, efek lompat, efek mati, efek menang, efek salah
-  [UBAH-TEKS]     semua tulisan & ikon
-  [UBAH-ATURAN]   jumlah nyawa, jeda, perilaku soal salah
-  [UBAH-SOAL]     daftar soal & jawaban
-  [UBAH-TANGGA]   tinggi & jarak batu
-  [UBAH-MATERI]   isi menu Study Resources
-  [UBAH-MENU]     SEMUA pengaturan tampilan menu utama (latar, kartu, ikon, judul, tombol)
-  [UBAH-MENU-TEKS] tulisan menu: judul, subjudul, nama tombol, teks bawah
--->
-<!-- [UBAH-JUDUL] -->
 <title>Panjat Tangga Organisasi Komputer</title>
 <style>
-/* ===== [UBAH-WARNA] Mode terang ===== */
 :root{--bg:#587529;--card:#EDDA5E;--text:#142101;--muted:#142101;--btn:#5B6E2C;--btnh:#314252;--ok:#2e9e5b;--bad:#d64545;--step:#4b6178;--sky:#1d2f40;--acc:#587529;--acct:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-/* ===== [UBAH-WARNA] Mode gelap ===== */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#587529;--card:#EDDA5E;--text:#142101;--muted:#142101;--btn:#5B6E2C;--btnh:#314252;--step:#4b6178;--sky:#1d2f40;--acc:#587529;--acct:#0d1620}}
 *{box-sizing:border-box}
-/* Posisi menu (atas/tengah/bawah) diatur dari MENU.posisi di bagian [UBAH-MENU] */
 #menu:not([hidden]){display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100dvh}
 html,body{margin:0;font-weight:bold;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 .wrap{max-width:560px;margin:0 auto;padding:14px}
 .top{display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px;color:var(--muted)}
-/* ===== [UBAH-UKURAN] Tinggi area tangga ===== */
 .stage{position:relative;height:300px;background:var(--sky);border-radius:16px;overflow:hidden;margin-bottom:12px}
-/* Dunia yang bergeser (kamera). Semua batu, bendera & karakter ada di dalamnya */
 #world{position:absolute;left:0;bottom:0;transition:transform .6s ease}
-/* Batu mengapung mentahan (tanpa gambar): bagian bawah meruncing. Diganti otomatis bila GAMBAR.batu diisi */
 .step{position:absolute;border-radius:14px 14px 50% 50%/14px 14px 85% 85%;
   background:linear-gradient(rgba(255,255,255,.22),rgba(0,0,0,.22)),var(--step);
   box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
-/* ===== [UBAH-ANIMASI] .6s = kecepatan naik ===== */
 .char{position:absolute;width:0;display:flex;justify-content:center;white-space:nowrap;line-height:1;font-size:30px;transition:left .6s ease,bottom .6s ease,transform .9s ease}
-/* Lompatan: gerak melengkung ke atas lalu turun. Tingginya dari variabel --lompat (diatur di JS) */
 .char .body{display:block}
 .char.jump .body{animation:lompat .6s ease-out}
 @keyframes lompat{0%{transform:translateY(0)}50%{transform:translateY(calc(var(--lompat)*-1))}100%{transform:translateY(0)}}
-/* ===== [UBAH-ANIMASI] .9s = kecepatan jatuh, 200deg = putaran saat jatuh ===== */
 .char.fall{transition:left .3s,bottom .9s cubic-bezier(.5,0,1,1),transform .9s;transform:rotate(200deg)}
 .flag{position:absolute;font-size:24px;line-height:1}
 .char img,.flag img{display:block}
-/* ===== [UBAH-KEMBALI] tombol "Kembali ke menu" (kotak sudut melengkung) ===== */
 .back{
   font:inherit;
-  font-size:14px;                    /* ukuran tulisan */
-  background:var(--card);            /* warna kotak, mis. #ffffff */
-  color:var(--text);                 /* warna tulisan */
-  border:0px solid var(--muted);     /* garis tepi: tebal, jenis, warna. Ganti 0 untuk tanpa garis */
-  border-radius:12px;                /* kelengkungan sudut. Makin besar makin bulat, 0 = tajam */
-  padding:8px 14px;                  /* ruang dalam kotak: atas-bawah, kiri-kanan */
-  margin-bottom:10px;                /* jarak ke elemen di bawahnya */
+  font-size:14px;
+  background:var(--card);
+  color:var(--text);
+  border:0px solid var(--muted);
+  border-radius:12px;
+  padding:8px 14px;
+  margin-bottom:10px;
   cursor:pointer
 }
 details.card{padding:0;margin-bottom:8px}
@@ -69,14 +41,12 @@ summary{padding:14px 16px;cursor:pointer;font-size:16px}
 details ul{margin:0;padding:0 16px 14px 36px;line-height:1.55;font-size:15px}
 .note{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.4}
 .card{background:var(--card);border-radius:16px;padding:16px}
-/* ===== [UBAH-UKURAN] Tulisan soal & tombol jawaban ===== */
 .q{font-size:18px;line-height:1.45;margin:0 0 12px}
 .opt{display:block;width:100%;font:inherit;font-size:16px;text-align:left;padding:13px;margin-bottom:8px;border:0;border-radius:12px;background:var(--btn);color:var(--text);cursor:pointer}
 .opt:active{background:var(--btnh)}
 .opt.ok{background:var(--ok);color:#fff}.opt.bad{background:var(--bad);color:#fff}
 .main{background:var(--acc);color:var(--acct);text-align:center;font-weight:600}
 .res{text-align:center}.res h2{margin:6px 0}.res p{color:var(--muted)}
-/* Elemen tambahan menu (subjudul & teks bawah). Gaya lainnya diatur dari [UBAH-MENU] di JS */
 #mSub,#mBawah{margin:4px 0 12px;line-height:1.4}
 #mBawah{margin:8px 0 0}
 </style>
@@ -93,7 +63,6 @@ details ul{margin:0;padding:0 16px 14px 36px;line-height:1.55;font-size:15px}
     <p id="mBawah"></p>
   </div>
 </div>
-<!-- [UBAH-MATERI] ringkasan materi (ditulis ulang dari buku). Salin satu blok <details> untuk menambah bab. -->
 <div class="wrap" id="study" hidden>
   <button class="back" id="bKembali"></button>
   
@@ -149,28 +118,17 @@ details ul{margin:0;padding:0 16px 14px 36px;line-height:1.55;font-size:15px}
   <div class="card" id="card"></div>
 </div>
 <script>
-// ===== [UBAH-GAMBAR] =====
-// Isi dengan nama file (mis. "karakter.png", satu folder dengan HTML).
-// Kosongkan ("") untuk memakai gambar/emoji mentahan bawaan.
 var GAMBAR={
-  karakter:"karakter 1 fix.png",        // karakter saat berdiri (mis. "karakter.png")
-  karakterLompat:"karakter lompat fix.png",  // karakter saat melompat (mis. "karakter-lompat.png")
-  bendera:"bendera 1.png",         // gambar di puncak
-  latar:"latar 2.jpg",           // latar belakang area
-  batu:"batu 6.png",            // gambar batu mengapung (mis. "batu.png")
-  fondasi:""          // gambar batu pertama tempat mulai berdiri; kosong = pakai gambar batu
+  karakter:"karakter 1 fix.png",
+  karakterLompat:"karakter lompat fix.png",
+  bendera:"bendera 1.png",
+  latar:"latar 2.jpg",
+  batu:"batu 6.png",
+  fondasi:""
 };
-// [UBAH-GAMBAR] emoji mentahan & ukuran (piksel) karakter dan bendera
 var EMOJI_KARAKTER="🧗", EMOJI_LOMPAT="🤸", TINGGI_KARAKTER=60;
 var EMOJI_BENDERA="🚩",  TINGGI_BENDERA=28;
 
-// ===== [UBAH-SUARA] =====
-// Isi nama file audio (satu folder dengan HTML), mis. "musik.mp3".
-// musik   : diputar berulang selama game (kosong = tanpa musik)
-// lompat  : efek saat jawaban benar & karakter lompat (kosong = bunyi bawaan browser)
-// mati    : efek saat karakter jatuh (kosong = bunyi bawaan browser)
-// menang  : efek saat semua soal terjawab / sampai puncak (kosong = bunyi bawaan browser)
-// salah   : efek saat jawaban salah & nyawa berkurang (kosong = bunyi bawaan browser)
 var SUARA={
   musik:"latar musik.mp3",
   lompat:"lompat.wav",
@@ -178,8 +136,8 @@ var SUARA={
   menang:"menang.wav",
   salah:"salah.wav"
 };
-var VOLUME_MUSIK=0.4;  // 0 sampai 1
-var VOLUME_EFEK=0.8;   // 0 sampai 1
+var VOLUME_MUSIK=0.4;
+var VOLUME_EFEK=0.8;
 
 var audioMusik=null, ctxA=null;
 function ctxAudio(){
@@ -187,7 +145,6 @@ function ctxAudio(){
   if(ctxA&&ctxA.state==="suspended")ctxA.resume();
   return ctxA;
 }
-// bunyi bawaan: nada meluncur dari frekuensi f1 ke f2
 function nada(f1,f2,dur,tipe){
   var c=ctxAudio();if(!c)return;
   var o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
@@ -220,12 +177,11 @@ function musikStop(){
   if(audioMusik){audioMusik.pause();audioMusik.currentTime=0}
 }
 
-// ===== [UBAH-TEKS] semua tulisan & ikon =====
 var TEKS={
   nyawa:"Kesempatan: ",
   ikonNyawaPenuh:"❤️",
   ikonNyawaKosong:"🖤",
-  tangga:"Batu ke-",
+  tangga:"Batu ke ",
   ikonMenang:"🏆",
   judulMenang:"Kamu mencapai puncak!",
   isiMenang:"Semua materi berhasil dijawab. Hebat!",
@@ -234,102 +190,82 @@ var TEKS={
   isiKalah:"Kesempatan habis di batu ke-",
   isiKalah2:". Ayo coba lagi!",
   tombolUlang:"Main lagi",
-  tombolKembali:"‹ Kembali ke menu"
-  // Tulisan menu utama (judul, tombol Start, dst.) ada di [UBAH-MENU-TEKS] di bawah
+  tombolKembali:"‹"
 };
 
-// ===== [UBAH-MENU-TEKS] tulisan di menu utama =====
-// Kosongkan ("") pada subjudul / teksBawah bila tidak ingin ditampilkan.
 var MENU_TEKS={
   judul:"PENGANTAR ORGANISASI KOMPUTER",
-  subjudul:"",                    // tulisan kecil di bawah judul, mis. "Kuis panjat tangga"
+  subjudul:"",
   tombolMulai:"Start Game ▶",
   tombolBelajar:"Study Resources ",
-  teksBawah:""                    // tulisan kecil di bagian paling bawah kartu, mis. "Dibuat oleh ..."
+  teksBawah:""
 };
 
-// ===== [UBAH-MENU] semua pengaturan tampilan menu utama =====
-// Kosongkan ("") untuk memakai bawaan / warna tema. Angka dalam piksel kecuali dinyatakan lain.
 var MENU={
-  // --- Halaman menu (di belakang kartu) ---
-  posisi:"tengah",        // "atas", "tengah", atau "bawah": posisi kartu menu di layar
-  latarGambar:"",         // gambar latar halaman menu, mis. "latar-menu.jpg" (kosong = polos)
-  latarWarna:"",          // warna latar halaman menu, mis. "#131313" (kosong = ikut tema)
-  latarFoto:"cover",      // "cover" (penuh), "contain" (utuh), atau "100% 100%" (tarik) untuk gambar latar
+  posisi:"tengah",
+  latarGambar:"",
+  latarWarna:"",
+  latarFoto:"cover",
 
-  // --- Kartu menu ---
-  lebarKartu:560,         // lebar maksimum kartu (px)
-  kartuWarna:"",          // warna kartu, mis. "#8a5d5d" (kosong = ikut tema)
-  kartuTransparan:1,      // 0 sampai 1: 1 = pekat, 0.5 = setengah tembus, 0 = tak terlihat
-  kartuSudut:16,          // kebulatan sudut kartu (px), 0 = siku
-  kartuIsi:16,            // ruang dalam kartu (px)
-  kartuBingkaiTebal:0,    // tebal garis tepi kartu (px), 0 = tanpa garis
-  kartuBingkaiWarna:"#ffffff", // warna garis tepi kartu
+  lebarKartu:560,
+  kartuWarna:"",
+  kartuTransparan:1,
+  kartuSudut:16,
+  kartuIsi:16,
+  kartuBingkaiTebal:0,
+  kartuBingkaiWarna:"#ffffff",
 
-  // --- Ikon di atas judul ---
-  ikonTampil:false,        // true = tampil, false = sembunyikan
-  ikonGambar:"",          // gambar ikon, mis. "logo.png" (kosong = pakai emoji di bawah)
-  ikonEmoji:"",         // emoji ikon bila ikonGambar kosong
-  ikonUkuran:54,          // ukuran ikon (px)
+  ikonTampil:false,
+  ikonGambar:"",
+  ikonEmoji:"",
+  ikonUkuran:54,
 
-  // --- Judul ---
-  judulUkuran:24,         // ukuran huruf judul (px)
-  judulWarna:"",          // warna judul (kosong = ikut tema)
-  judulRata:"center",     // "left", "center", atau "right"
+  judulUkuran:24,
+  judulWarna:"",
+  judulRata:"center",
 
-  // --- Subjudul & teks bawah ---
   subjudulUkuran:15,
-  subjudulWarna:"",       // kosong = warna redup tema
+  subjudulWarna:"",
   teksBawahUkuran:13,
-  teksBawahWarna:"",      // kosong = warna redup tema
+  teksBawahWarna:"",
 
-  // --- Tombol (berlaku untuk kedua tombol) ---
-  tombolUkuran:16,        // ukuran huruf tombol (px)
-  tombolTinggi:13,        // ruang atas-bawah dalam tombol (px), makin besar makin tinggi
-  tombolSudut:12,         // kebulatan sudut tombol (px)
-  tombolJarak:8,          // jarak antar tombol (px)
-  tombolRata:"center",    // "left", "center", atau "right": posisi tulisan dalam tombol
-  tombolLebar:"100%",     // "100%" = selebar kartu, atau mis. "70%", "240px"
-  tombolRataTombol:"center", // "left", "center", "right": posisi tombol bila lebarnya kurang dari 100%
+  tombolUkuran:16,
+  tombolTinggi:13,
+  tombolSudut:12,
+  tombolJarak:8,
+  tombolRata:"center",
+  tombolLebar:"100%",
+  tombolRataTombol:"center",
 
-  // --- Tombol Start Game ---
   mulaiTampil:true,
-  mulaiIkon:"",           // emoji di depan tulisan, mis. "▶️ " (kosong = tanpa ikon)
-  mulaiWarna:"#323D25",          // warna tombol, mis. "#2f6fb0" (kosong = ikut tema)
-  mulaiWarnaTeks:"#ffff",      // warna tulisan tombol (kosong = ikut tema)
+  mulaiIkon:"",
+  mulaiWarna:"#323D25",
+  mulaiWarnaTeks:"#ffff",
 
-  // --- Tombol Study Resources ---
   belajarTampil:true,
-  belajarIkon:"",         // mis. "📚 "
+  belajarIkon:"",
   belajarWarna:"#323D25",
   belajarWarnaTeks:"#ffff"
 };
 
-// ===== [UBAH-ATURAN] =====
-var MAXLIFE=3;        // jumlah kesempatan salah
-var JEDA=1100;        // jeda (milidetik) sebelum soal berikutnya
-var MULAI_DI_BATU=0;  // untuk PREVIEW: isi 15 (sejumlah soal) agar langsung di puncak & lihat bendera; kembalikan ke 0 setelah selesai
-var ULANG_SOAL_SALAH=true;  // true = soal salah diulang di akhir; false = dilewati
+var MAXLIFE=3;
+var JEDA=1100;
+var MULAI_DI_BATU=0;
+var ULANG_SOAL_SALAH=true;
 
-// ===== [UBAH-ANIMASI] =====
-var DURASI_LOMPAT=600;  // milidetik; samakan dengan .6s di CSS .char
-var TINGGI_LOMPAT=30;   // seberapa tinggi karakter melambung (piksel)
+var DURASI_LOMPAT=600;
+var TINGGI_LOMPAT=30;
 
-// ===== [UBAH-TANGGA] ukuran (piksel) & jarak batu =====
-var BATU_W=180, BATU_H=150;        // ukuran batu biasa
-var FONDASI_W=180, FONDASI_H=150; // ukuran batu pertama (fondasi tempat mulai)
-var JARAK_X=96;   // jarak mendatar antar batu (makin besar makin berjarak)
-var JARAK_Y=44;   // beda tinggi antar batu
-var BASE_Y=60;    // tinggi permukaan fondasi dari dasar layar
-// Penyesuaian posisi (piksel) bila gambar punya ruang transparan di tepinya:
-var KAKI_TURUN=25; // karakter melayang di atas batu -> isi angka positif (mis. 6) untuk menurunkan
-var BATU_NAIK=30;  // gambar batu punya ruang kosong di atasnya -> isi angka positif untuk menaikkan batu
-// Kamera: kalau batu berikutnya tidak muat di layar, tampilan bergeser mengikuti karakter.
-var KAMERA_X=0.3; // posisi karakter dari kiri layar (0-1)
-var KAMERA_Y=0.4; // batas tinggi karakter dari bawah layar (0-1)
+var BATU_W=180, BATU_H=150;
+var FONDASI_W=180, FONDASI_H=150;
+var JARAK_X=96;
+var JARAK_Y=44;
+var BASE_Y=60;
+var KAKI_TURUN=25;
+var BATU_NAIK=30;
+var KAMERA_X=0.3;
+var KAMERA_Y=0.4;
 
-// ===== [UBAH-SOAL] =====
-// q = pertanyaan, o = pilihan. Pilihan PERTAMA adalah jawaban benar (diacak saat tampil).
 var BANK=[
 {q:"Komponen yang berfungsi mengeksekusi instruksi program adalah…",o:["CPU (Prosesor)","RAM","Harddisk","Monitor"]},
 {q:"Satuan data terkecil dalam komputer adalah…",o:["Bit","Byte","Word","Kilobyte"]},
@@ -348,7 +284,6 @@ var BANK=[
 {q:"Perangkat berikut yang termasuk perangkat output adalah…",o:["Monitor","Keyboard","Mouse","Scanner"]}
 ];
 
-// ===== KODE PROGRAM (biasanya tidak perlu diubah) =====
 var N=BANK.length, st, locked, X0=50;
 var stage=document.getElementById("stage"), card=document.getElementById("card");
 
@@ -455,10 +390,8 @@ function end(win){
 }
 window.addEventListener("resize",function(){if(st)cam(st.p)});
 
-// ===== Menu =====
 function $(id){return document.getElementById(id)}
 
-// Mengubah warna "#rrggbb" + transparansi menjadi rgba(). Dipakai untuk MENU.kartuTransparan.
 function warnaTransparan(hex,a){
   var m=/^#?([0-9a-f]{6})$/i.exec(hex);
   if(!m)return hex;
@@ -466,15 +399,12 @@ function warnaTransparan(hex,a){
   return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")";
 }
 
-// Menerapkan semua pengaturan [UBAH-MENU] ke tampilan menu
 function terapkanMenu(){
   var M=MENU, wrap=$("menu"), kartu=$("mKartu");
 
-  // posisi kartu di layar
   wrap.style.justifyContent={atas:"flex-start",tengah:"center",bawah:"flex-end"}[M.posisi]||"center";
   wrap.style.maxWidth=M.lebarKartu+"px";
 
-  // kartu
   if(M.kartuWarna){
     kartu.style.background=(M.kartuTransparan<1)?warnaTransparan(M.kartuWarna,M.kartuTransparan):M.kartuWarna;
   }else if(M.kartuTransparan<1){
@@ -484,21 +414,18 @@ function terapkanMenu(){
   kartu.style.padding=M.kartuIsi+"px";
   kartu.style.border=M.kartuBingkaiTebal?M.kartuBingkaiTebal+"px solid "+M.kartuBingkaiWarna:"0";
 
-  // ikon
   var ik=$("mIkon");
   ik.style.display=M.ikonTampil?"":"none";
   ik.style.fontSize=M.ikonUkuran+"px";
   if(M.ikonGambar)ik.innerHTML='<img src="'+M.ikonGambar+'" alt="" style="height:'+M.ikonUkuran+'px">';
   else ik.textContent=M.ikonEmoji;
 
-  // judul
   var j=$("tJudul");
   j.textContent=MENU_TEKS.judul;
   j.style.fontSize=M.judulUkuran+"px";
   j.style.textAlign=M.judulRata;
   if(M.judulWarna)j.style.color=M.judulWarna;
 
-  // subjudul
   var sj=$("mSub");
   sj.textContent=MENU_TEKS.subjudul;
   sj.style.display=MENU_TEKS.subjudul?"":"none";
@@ -506,14 +433,12 @@ function terapkanMenu(){
   sj.style.color=M.subjudulWarna||"var(--muted)";
   sj.style.textAlign=M.judulRata;
 
-  // teks bawah
   var tb=$("mBawah");
   tb.textContent=MENU_TEKS.teksBawah;
   tb.style.display=MENU_TEKS.teksBawah?"":"none";
   tb.style.fontSize=M.teksBawahUkuran+"px";
   tb.style.color=M.teksBawahWarna||"var(--muted)";
 
-  // tombol
   var daftar=[
     {el:$("bMulai"),   teks:MENU_TEKS.tombolMulai,   tampil:M.mulaiTampil,   ikon:M.mulaiIkon,   warna:M.mulaiWarna,   warnaTeks:M.mulaiWarnaTeks},
     {el:$("bBelajar"), teks:MENU_TEKS.tombolBelajar, tampil:M.belajarTampil, ikon:M.belajarIkon, warna:M.belajarWarna, warnaTeks:M.belajarWarnaTeks}
@@ -530,13 +455,11 @@ function terapkanMenu(){
     b.style.width=M.tombolLebar;
     b.style.marginLeft={left:"0",center:"auto",right:"auto"}[M.tombolRataTombol]||"auto";
     b.style.marginRight={left:"auto",center:"auto",right:"0"}[M.tombolRataTombol]||"auto";
-    // warna lewat variabel supaya efek tekan tetap jalan
     if(t.warna)b.style.setProperty("--acc",t.warna);
     if(t.warnaTeks)b.style.setProperty("--acct",t.warnaTeks);
   });
 }
 
-// Latar halaman: gambar/warna khusus hanya dipakai saat menu tampil
 function latarHalaman(id){
   var s=document.body.style;
   if(id==="menu"&&(MENU.latarGambar||MENU.latarWarna)){
